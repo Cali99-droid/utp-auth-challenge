@@ -2,10 +2,6 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../store";
 
-/**
- * Login - Authentication page with username/password form
- * Labels in Spanish as per mockup requirements
- */
 export const Login = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -18,7 +14,7 @@ export const Login = () => {
 
     await login({ username, password });
 
-    // Check if login was successful by reading updated state
+    // verifica si login fue con exito
     const { isAuthenticated } = useAuthStore.getState();
     if (isAuthenticated) {
       navigate("/my-account");
@@ -28,9 +24,9 @@ export const Login = () => {
   return (
     <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center bg-linear-to-br from-slate-100 to-slate-200 px-4 py-12">
       <div className="w-full max-w-md">
-        {/* Card container */}
+        {/* Card*/}
         <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
-          {/* Header */}
+          {/* header */}
           <div className="bg-linear-to-r from-blue-600 to-blue-700 px-8 py-6">
             <h2 className="text-2xl font-bold text-white text-center">
               Iniciar Sesión

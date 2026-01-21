@@ -1,2 +1,1 @@
-// Zustand store definitions
-export { useAuthStore } from './useAuthStore';
+export { useAuthStore } from "./useAuthStore";

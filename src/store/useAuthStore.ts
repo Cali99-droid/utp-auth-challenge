@@ -17,14 +17,9 @@ const TOKEN_URL =
 const LOGOUT_URL =
   "https://sso-dev.utp.edu.pe/auth/realms/xpedition/protocol/openid-connect/logout";
 
-// Client ID for Keycloak - typically provided by your IdP configuration mel-web
+// Client ID mel-web de postman
 const CLIENT_ID = "mel-web";
 
-/**
- * Extracts user information from JWT token
- * jwt-decode parses the token payload without validating signature
- * (validation happens server-side)
- */
 const extractUserFromToken = (token: string): User | null => {
   try {
     const decoded = jwtDecode<DecodedToken>(token);
@@ -41,13 +36,9 @@ const extractUserFromToken = (token: string): User | null => {
   }
 };
 
-/**
- * Checks if token is expired
- */
 const isTokenExpired = (token: string): boolean => {
   try {
     const decoded = jwtDecode<DecodedToken>(token);
-    // exp is in seconds, Date.now() is in milliseconds
     return decoded.exp * 1000 < Date.now();
   } catch {
     return true;
@@ -57,16 +48,13 @@ const isTokenExpired = (token: string): boolean => {
 type AuthStore = AuthState & AuthActions;
 
 /**
- * useAuthStore - Centralized authentication state management
+ * useAuthStore - Administracion centralizada del estado de autenticación Zustand
  *
- * Uses Zustand's persist middleware to automatically save/restore
- * the token from localStorage. This ensures the user stays logged in
- * across page refreshes.
  */
 export const useAuthStore = create<AuthStore>()(
   persist(
     (set, get) => ({
-      // Initial state
+      // estado inicial
       user: null,
       token: null,
       refreshToken: null,
@@ -75,14 +63,13 @@ export const useAuthStore = create<AuthStore>()(
       error: null,
 
       /**
-       * Login using OAuth2 password grant flow
-       * Sends credentials to Keycloak and stores the access token
+       * Login
        */
       login: async (credentials: LoginCredentials) => {
         set({ isLoading: true, error: null });
 
         try {
-          // Keycloak expects application/x-www-form-urlencoded
+          // Keycloak
           const params = new URLSearchParams({
             grant_type: "password",
             client_id: CLIENT_ID,
@@ -108,12 +95,11 @@ export const useAuthStore = create<AuthStore>()(
             error: null,
           });
         } catch (error) {
-          // Handle 401 Unauthorized (invalid credentials)
           let errorMessage = "Login failed. Please try again.";
 
           if (axios.isAxiosError(error)) {
             if (error.response?.status === 401) {
-              errorMessage = "Invalid username or password.";
+              errorMessage = "Credenciales Incorrectas";
             } else if (error.response?.data?.error_description) {
               errorMessage = error.response.data.error_description;
             }
@@ -131,13 +117,12 @@ export const useAuthStore = create<AuthStore>()(
       },
 
       /**
-       * Logout - Calls Keycloak logout endpoint and clears local auth state
-       * Uses refresh_token to invalidate the session on the IdP
+       * Logout - invalidar token
        */
       logout: async () => {
         const { refreshToken } = get();
 
-        // Clear local state immediately for better UX
+        // limpiar estado
         set({
           token: null,
           refreshToken: null,
@@ -147,7 +132,7 @@ export const useAuthStore = create<AuthStore>()(
           error: null,
         });
 
-        // Call Keycloak logout endpoint to invalidate session
+        // notificar a keycloak
         if (refreshToken) {
           try {
             const params = new URLSearchParams({
@@ -161,38 +146,34 @@ export const useAuthStore = create<AuthStore>()(
               },
             });
           } catch {
-            // Logout endpoint failure is non-critical
-            // Local state is already cleared, session will expire naturally
+            // logs para ver error al invalidar token
+
             console.warn("Keycloak logout endpoint call failed");
           }
         }
       },
 
       /**
-       * Clear error message (useful after displaying error to user)
+       * limpiar errores
        */
       clearError: () => {
         set({ error: null });
       },
     }),
     {
-      name: "auth-storage", // localStorage key
-      // Persist tokens - user can be derived from token on rehydration
+      name: "auth-storage",
       partialize: (state) => ({
         token: state.token,
         refreshToken: state.refreshToken,
       }),
-      // On rehydration, reconstruct user from token if valid
       onRehydrateStorage: () => (state) => {
         if (state?.token) {
           if (isTokenExpired(state.token)) {
-            // Token expired, clear auth state
             state.token = null;
             state.refreshToken = null;
             state.user = null;
             state.isAuthenticated = false;
           } else {
-            // Token valid, extract user info
             state.user = extractUserFromToken(state.token);
             state.isAuthenticated = true;
           }

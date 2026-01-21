@@ -2,10 +2,7 @@ import { useEffect, useState } from "react";
 import { courseService } from "../services";
 import type { Course } from "../types";
 
-/**
- * Courses - Private page displaying user's enrolled courses
- * Shows courses in card format with Title, Price, and Description
- */
+
 export const Courses = () => {
   const [courses, setCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -19,7 +16,7 @@ export const Courses = () => {
         const data = await courseService.getCourses();
         setCourses(data);
       } catch (err) {
-        // Handle 403 Forbidden and 500 Server errors
+        // errores 403 Forbidden y 500 
         if (err instanceof Error) {
           setError(err.message);
         } else {
@@ -32,7 +29,7 @@ export const Courses = () => {
 
     fetchCourses();
   }, []);
-
+  /**pantalla de carga */
   if (isLoading) {
     return (
       <div className="min-h-[calc(100vh-4rem)] bg-linear-to-br from-slate-100 to-slate-200 flex items-center justify-center">
@@ -99,7 +96,7 @@ export const Courses = () => {
             {courses.length} {courses.length === 1 ? "curso" : "cursos"}
           </span>
         </div>
-
+        { /**Si no hay cursos */}
         {courses.length === 0 ? (
           <div className="bg-white rounded-2xl shadow-lg p-12 text-center">
             <svg
@@ -126,23 +123,23 @@ export const Courses = () => {
                 key={course.id}
                 className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300 flex flex-col"
               >
-                {/* Course Header */}
-                <div className="bg-linear-to-r from-indigo-600 to-purple-600 px-6 py-4">
+                {/* Header */}
+                <div className="bg-indigo-600 px-6 py-4">
                   <h3 className="text-xl font-bold text-white truncate">
                     {course.name}
                   </h3>
                 </div>
 
-                {/* Course Content */}
+                {/*  conttenido */}
                 <div className="p-6 flex-1 flex flex-col">
                   <p className="text-slate-600 mb-4 flex-1">
                     {course.description}
                   </p>
 
-                  {/* Price */}
+                  {/* detalle precio */}
                   <div className="flex items-center justify-between pt-4 border-t border-slate-100">
                     <span className="text-sm text-slate-500">Precio</span>
-                    <span className="text-2xl font-bold text-emerald-600">
+                    <span className="text-2xl font-bold text-emerald-500">
                       ${course.price.toFixed(2)}
                     </span>
                   </div>
